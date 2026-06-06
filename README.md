@@ -1,0 +1,1 @@
+The idea came from a real-life problem I faced during my internship trip... Spendzilla helps students and travelers manage their money more efficiently, avoid overspending, and make better financial decisions.
