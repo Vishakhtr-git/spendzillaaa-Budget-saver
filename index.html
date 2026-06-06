@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spendzilla</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b,#2563eb);
+min-height:100vh;
+padding:20px;
+position: relative;
+overflow-x: hidden;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+display: none; /* Hidden by default until login verified */
+position: relative;
+z-index: 2;
+}
+
+h1{
+text-align:center;
+color:white;
+font-size:3rem;
+text-shadow:0 0 15px rgba(255,255,255,.4);
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+color:#dbeafe;
+font-size:18px;
+margin-bottom:20px;
+}
+
+.card,.box{
+background:rgba(255,255,255,.15);
+backdrop-filter:blur(12px);
+border:1px solid rgba(255,255,255,.2);
+color:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 8px 32px rgba(0,0,0,.25);
+animation:fadeIn .8s ease;
+}
+
+.card{
+margin-top:20px;
+overflow-x: auto; 
+}
+
+.summary{
+display:flex;
+gap:15px;
+flex-wrap:wrap;
+margin-top:20px;
+}
+
+.box{
+flex:1;
+min-width:220px;
+text-align:center;
+transition:.3s;
+}
+
+.box:hover{
+transform:translateY(-8px);
+}
+
+.box p{
+color:#22c55e;
+font-size:28px;
+font-weight:bold;
+}
+
+input,select{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+background:rgba(255,255,255,.9);
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+background:linear-gradient(45deg,#3b82f6,#06b6d4);
+color:white;
+font-weight:bold;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+transform:translateY(-3px);
+}
+
+/* ── Fixed Table Layout Setup ── */
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+overflow:hidden;
+border-radius:12px;
+table-layout: auto;
+}
+
+th{
+background:linear-gradient(90deg,#065f46,#059669);
+color:#ecfdf5;
+padding:12px 10px;
+font-size:14px;
+letter-spacing:0.5px;
+text-transform:uppercase;
+text-align: left;
+}
+
+th:first-child{border-radius:12px 0 0 0;}
+th:last-child{border-radius:0 12px 0 0;}
+
+td{
+padding:11px 10px;
+color:#d1fae5;
+border-bottom:1px solid rgba(16,185,129,.2);
+border-right:1px solid rgba(16,185,129,.1);
+background:rgba(6,95,70,.15);
+transition:background .2s;
+}
+
+tr:hover td{
+background:rgba(16,185,129,.2);
+color:#fff;
+}
+
+tr:nth-child(even) td{
+background:rgba(6,95,70,.25);
+}
+
+tr:nth-child(even):hover td{
+background:rgba(16,185,129,.25);
+}
+
+/* ── Actions Align Wrapper ── */
+.actions-cell-wrapper {
+display: flex;
+gap: 8px;
+align-items: center;
+justify-content: flex-start;
+min-width: 130px; 
+}
+
+.action-btn{
+flex: 1;
+padding: 6px 10px;
+color: white;
+border: none;
+border-radius: 5px;
+cursor: pointer;
+font-weight: bold;
+font-size: 13px;
+margin-top: 0; 
+text-align: center;
+transition: transform 0.2s;
+}
+
+.action-btn:hover {
+transform: scale(1.05);
+}
+
+.edit-btn{background:#f39c12;}
+.delete-btn{background:#e74c3c;}
+
+/* ── inline alert banners ── */
+.alert{
+display:flex;
+align-items:center;
+gap:14px;
+padding:18px 22px;
+margin-top:15px;
+border-radius:16px;
+font-size:15px;
+font-weight:500;
+backdrop-filter:blur(14px);
+animation:slideIn .45s cubic-bezier(.22,1,.36,1);
+box-shadow:0 6px 28px rgba(0,0,0,.35);
+position:relative;
+overflow:hidden;
+}
+
+.alert::before{
+content:"";
+position:absolute;
+inset:0;
+background:inherit;
+opacity:.06;
+border-radius:inherit;
+}
+
+.alert-warning{
+background:linear-gradient(120deg,rgba(234,179,8,.18),rgba(202,138,4,.08));
+color:#fde047;
+border:1px solid rgba(234,179,8,.45);
+border-left:5px solid #eab308;
+text-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+
+.alert-danger{
+background:linear-gradient(120deg,rgba(239,68,68,.22),rgba(185,28,28,.08));
+color:#fca5a5;
+border:1px solid rgba(239,68,68,.45);
+border-left:5px solid #ef4444;
+text-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+
+.alert-daily{
+background:linear-gradient(120deg,rgba(249,115,22,.22),rgba(194,65,12,.08));
+color:#fed7aa;
+border:1px solid rgba(249,115,22,.45);
+border-left:5px solid #f97316;
+text-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+
+.alert-icon{
+font-size:26px;
+flex-shrink:0;
+filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));
+}
+
+.alert-text{display:flex;flex-direction:column;gap:3px;}
+
+.alert-title{
+font-weight:800;
+font-size:15px;
+letter-spacing:.3px;
+}
+
+.alert-sub{
+font-size:13px;
+opacity:.88;
+font-weight:400;
+}
+
+/* ── toast popup ── */
+#toast{
+position:fixed;
+top:28px;
+right:28px;
+z-index:9999;
+display:flex;
+flex-direction:column;
+gap:12px;
+pointer-events:none;
+}
+
+.toast-msg{
+display:flex;
+align-items:center;
+gap:14px;
+background:linear-gradient(135deg,rgba(30,41,59,.97),rgba(15,23,42,.97));
+border:1px solid rgba(239,68,68,.45);
+border-left:5px solid #ef4444;
+color:#fca5a5;
+padding:16px 22px;
+border-radius:16px;
+font-size:14px;
+font-weight:600;
+box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 0 1px rgba(239,68,68,.15);
+min-width:300px;
+max-width:380px;
+backdrop-filter:blur(14px);
+animation:toastIn .4s cubic-bezier(.22,1,.36,1) forwards;
+}
+
+.toast-msg .t-icon{
+font-size:22px;
+flex-shrink:0;
+filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));
+}
+
+.toast-msg .t-text{ display:flex; flex-direction:column; gap:2px; }
+.toast-msg .t-title{ font-size:13px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:#f87171; }
+.toast-msg .t-body{ font-size:13px; font-weight:500; color:#fecaca; }
+
+@keyframes slideIn{
+from{opacity:0;transform:translateY(-10px) scale(.97);}
+to{opacity:1;transform:translateY(0) scale(1);}
+}
+
+@keyframes toastIn{
+from{opacity:0;transform:translateX(100px) scale(.95);}
+to{opacity:1;transform:translateX(0) scale(1);}
+}
+
+@keyframes toastOut{
+from{opacity:1;transform:translateX(0) scale(1);}
+to{opacity:0;transform:translateX(100px) scale(.95);}
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(20px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+/* ── Login Animations & Styling ── */
+.login-screen {
+max-width: 450px;
+margin: 100px auto auto auto;
+display: none;
+position: relative;
+z-index: 2;
+border: 1px solid rgba(255,255,255,0.3);
+box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+background: rgba(255, 255, 255, 0.12);
+animation: premiumEntrance 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes premiumEntrance {
+0% { opacity: 0; transform: translateY(50px) scale(0.93); }
+100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.login-input-wrapper {
+position: relative;
+margin-top: 15px;
+}
+
+.login-input-icon {
+position: absolute;
+left: 14px;
+top: 50%;
+transform: translateY(-20%);
+font-size: 18px;
+z-index: 5;
+color: #64748b;
+transition: transform 0.3s ease;
+}
+
+.login-screen input[type="text"] {
+padding-left: 42px;
+transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+border: 2px solid transparent;
+font-size: 16px;
+color: #0f172a;
+font-weight: 500;
+}
+
+.login-screen input[type="text"]:focus {
+outline: none;
+border-color: #06b6d4;
+box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+background: #ffffff;
+transform: translateX(4px);
+}
+
+.login-screen input[type="text"]:focus + .login-input-icon {
+transform: translateY(-20%) scale(1.2);
+}
+
+.login-screen button {
+background: linear-gradient(45deg, #2563eb, #06b6d4);
+box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+font-size: 16px;
+padding: 15px;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+margin-top: 20px;
+position: relative;
+overflow: hidden;
+}
+
+.login-screen button:hover {
+box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6);
+animation: subtlePulse 1.2s infinite ease-in-out;
+}
+
+@keyframes subtlePulse {
+0%, 100% { transform: translateY(-3px) scale(1); }
+50% { transform: translateY(-3px) scale(1.02); }
+}
+
+.login-features {
+margin: 20px 0 10px 0;
+display: flex;
+flex-direction: column;
+gap: 10px;
+background: rgba(0, 0, 0, 0.15);
+padding: 12px;
+border-radius: 10px;
+border: 1px solid rgba(255,255,255,0.05);
+}
+
+.feature-item {
+display: flex;
+align-items: center;
+gap: 10px;
+font-size: 13px;
+color: #cbd5e1;
+opacity: 0;
+animation: slideFeatureIn 0.5s ease forwards;
+}
+
+.feature-item:nth-child(1) { animation-delay: 0.2s; }
+.feature-item:nth-child(2) { animation-delay: 0.4s; }
+.feature-item:nth-child(3) { animation-delay: 0.6s; }
+
+@keyframes slideFeatureIn {
+0% { opacity: 0; transform: translateX(-20px); }
+100% { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Shared Fixed Ambient Floating Framework ── */
+.bg-decorations {
+position: fixed;
+inset: 0;
+z-index: 1;
+pointer-events: none;
+display: none; 
+}
+
+.ambient-object {
+position: absolute;
+font-size: 4.5rem;
+opacity: 0.15;
+filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+user-select: none;
+animation: floatingAmbientProp 20s infinite ease-in-out alternate;
+}
+
+.prop-1 { top: 12%; left: 7%; animation-duration: 18s; }
+.prop-2 { bottom: 14%; left: 10%; animation-duration: 25s; animation-delay: -3s; font-size: 5rem; }
+.prop-3 { top: 16%; right: 8%; animation-duration: 15s; animation-delay: -5s; }
+.prop-4 { bottom: 10%; right: 12%; animation-duration: 22s; animation-delay: -8s; font-size: 5.5rem; }
+.prop-5 { top: 45%; right: 4%; animation-duration: 19s; animation-delay: -11s; }
+
+@keyframes floatingAmbientProp {
+0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.12; }
+50% { transform: translateY(-40px) translateX(20px) rotate(20deg) scale(1.1); opacity: 0.25; }
+100% { transform: translateY(15px) translateX(-15px) rotate(-10deg) scale(0.9); opacity: 0.15; }
+}
+
+/* ── Bursting Flying Money Animations ── */
+.money-particle {
+position: fixed;
+z-index: 9999;
+pointer-events: none;
+font-size: 2.5rem;
+user-select: none;
+filter: drop-shadow(0 6px 14px rgba(0,0,0,0.4));
+animation: flyMoneyAcrossActivity 3s cubic-bezier(0.12, 0.85, 0.35, 1) forwards;
+}
+
+@keyframes flyMoneyAcrossActivity {
+0% { transform: translate(0, 0) rotate(0deg) scale(0.4); opacity: 1; }
+70% { opacity: 0.9; }
+100% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1.3); opacity: 0; }
+}
+
+.user-header-box {
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 10px;
+margin-bottom: 20px;
+padding: 12px 20px;
+background: rgba(255, 255, 255, 0.1);
+border-radius: 12px;
+border: 1px solid rgba(255, 255, 255, 0.15);
+color: white;
+}
+
+.logout-btn {
+width: auto;
+padding: 8px 16px;
+margin-top: 0;
+background: linear-gradient(45deg, #ef4444, #b91c1c);
+font-size: 13px;
+}
+
+.clear-history-btn {
+background: linear-gradient(45deg, #ea580c, #dc2626);
+margin-top: 20px;
+font-size: 15px;
+letter-spacing: 0.5px;
+}
+
+/* ── CUSTOM MODAL POPUP ── */
+.modal-overlay {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(15, 23, 42, 0.6);
+backdrop-filter: blur(8px);
+z-index: 10000;
+display: none;
+align-items: center;
+justify-content: center;
+animation: slideIn 0.3s ease;
+}
+
+.modal-content {
+width: 90%;
+max-width: 400px;
+text-align: center;
+border-left: 5px solid #3b82f6; 
+}
+
+.modal-icon { font-size: 40px; margin-bottom: 10px; }
+.modal-title { font-size: 20px; font-weight: bold; margin-bottom: 10px; }
+.modal-message { font-size: 14px; color: #cbd5e1; margin-bottom: 20px; line-height: 1.5; }
+.modal-input { margin-bottom: 15px; text-align: center; background: rgba(255, 255, 255, 1); color: #0f172a; font-weight: bold; }
+.modal-buttons { display: flex; gap: 12px; }
+.modal-btn { flex: 1; margin-top: 0; padding: 12px; }
+.modal-cancel-btn { background: rgba(255, 255, 255, 0.15); color: white; border: 1px solid rgba(255, 255, 255, 0.2); }
+.modal-cancel-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+.app-footer {
+text-align: center;
+margin-top: 40px;
+padding: 15px 0;
+font-size: 13px;
+color: rgba(219, 234, 254, 0.6);
+border-top: 1px solid rgba(255, 255, 255, 0.1);
+letter-spacing: 0.5px;
+font-weight: 500;
+}
+
+.login-footer {
+text-align: center;
+margin-top: 20px;
+font-size: 12px;
+color: rgba(219, 234, 254, 0.5);
+border-top: 1px solid rgba(255, 255, 255, 0.08);
+padding-top: 12px;
+font-weight: 500;
+letter-spacing: 0.3px;
+}
+</style>
+</head>
+<body>
+
+<div id="ambientBackground" class="bg-decorations"></div>
+
+<div id="customModal" class="modal-overlay">
+<div class="modal-content card" id="modalBox">
+<div class="modal-icon" id="modalIcon">❓</div>
+<div class="modal-title" id="modalTitle">Are you sure?</div>
+<div class="modal-message" id="modalMessage">Do you want to proceed with this action?</div>
+<input type="number" id="modalPromptInput" class="modal-input" style="display:none;" placeholder="Enter value...">
+<div class="modal-buttons">
+<button class="modal-btn modal-cancel-btn" onclick="closeModal(false)">Cancel</button>
+<button class="modal-btn" id="modalConfirmBtn" onclick="closeModal(true)">Confirm</button>
+</div>
+</div>
+</div>
+
+<div id="loginScreen" class="login-screen card">
+<h2 style="text-align: center; margin-bottom: 5px; font-size: 2rem; text-shadow: 0 0 10px rgba(255,255,255,0.2);">👋 Spendzilla</h2>
+<p style="text-align: center; color: #dbeafe; font-size: 14px; margin-bottom: 15px; opacity: 0.9;">Securely organize your pocket workflows</p>
+
+<div class="login-features">
+<div class="feature-item"><span>📊</span> Track real-time remaining financial balance</div>
+<div class="feature-item"><span>⏰</span> Stay ahead with daily transaction alerts</div>
+<div class="feature-item"><span>💾</span> Absolute local browser privacy control</div>
+</div>
+
+<div class="login-input-wrapper">
+<input type="text" id="usernameInput" placeholder="Enter Your Name">
+<span class="login-input-icon">👤</span>
+</div>
+<button id="getStartedBtn" onclick="loginUser()">Get Started 🚀</button>
+
+<div class="login-footer">Owned by Vishakh T R</div>
+</div>
+
+<div id="appContainer" class="container">
+
+<div class="user-header-box">
+<span id="welcomeMessage" style="font-weight: 600; font-size: 16px;"></span>
+<button onclick="logoutUser()" class="logout-btn">Logout 🚪</button>
+</div>
+
+<h1>💰 Spendzilla</h1>
+<p class="subtitle">Track Every Rupee, Travel Smarter 🚀</p>
+
+<div class="card">
+<h2>Set Budget</h2>
+<input type="number" id="budget" placeholder="Total Budget">
+<input type="number" id="tripDays" placeholder="Trip Duration (Days)">
+<input type="number" id="manualDailyLimit" placeholder="Custom Daily Limit (optional)">
+<button onclick="setBudget()">Save Budget</button>
+</div>
+
+<div class="summary">
+<div class="box"><h3>Total Budget</h3><p id="totalBudget">₹0</p></div>
+<div class="box"><h3>Total Expenses</h3><p id="totalExpense">₹0</p></div>
+<div class="box"><h3>Remaining Balance</h3><p id="balance">₹0</p></div>
+<div class="box"><h3>Daily Limit</h3><p id="dailyLimit">₹0</p></div>
+</div>
+
+<div class="card">
+<h2>Add Expense</h2>
+<input type="text" id="expenseName" placeholder="Expense Name">
+<select id="category">
+<option>Food</option>
+<option>Travel</option>
+<option>Accommodation</option>
+<option>Shopping</option>
+<option>Entertainment</option>
+<option>Emergency</option>
+<option>Other</option>
+</select>
+<input type="number" id="amount" placeholder="Amount">
+<input type="date" id="expenseDate">
+<button onclick="addExpense()">Add Expense</button>
+
+<script>
+document.getElementById("expenseDate").value=new Date().toISOString().split("T")[0];
+</script>
+</div>
+
+<div id="alertBox"></div>
+
+<div class="card">
+<h2>Expense History</h2>
+<table>
+<thead>
+<tr>
+<th>Expense</th>
+<th>Category</th>
+<th>Date</th>
+<th>Amount</th>
+<th style="min-width: 140px;">Actions</th>
+</tr>
+</thead>
+<tbody id="expenseList"></tbody>
+</table>
+<button onclick="clearHistory()" class="clear-history-btn">🗑️ Clear Expense History</button>
+</div>
+
+<footer class="app-footer">
+Spendzilla Dashboard &bull; Owned by Vishakh T R
+</footer>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+let budget=Number(localStorage.getItem("budget"))||0;
+let tripDays=Number(localStorage.getItem("tripDays"))||0;
+let manualDailyLimit=Number(localStorage.getItem("manualDailyLimit"))||0;
+let dailyLimit=Number(localStorage.getItem("dailyLimit"))||0;
+let expenses=JSON.parse(localStorage.getItem("expenses"))||[];
+
+let modalResolve;
+
+if(budget > 0) document.getElementById("budget").value = budget;
+if(tripDays > 0) document.getElementById("tripDays").value = tripDays;
+if(manualDailyLimit > 0) document.getElementById("manualDailyLimit").value = manualDailyLimit;
+
+function showToast(title, msg){
+const toast=document.getElementById("toast");
+const el=document.createElement("div");
+el.className="toast-msg";
+el.innerHTML=`<span class="t-icon">🚫</span><div class="t-text"><span class="t-title">${title}</span><span class="t-body">${msg}</span></div>`;
+toast.appendChild(el);
+setTimeout(()=>{
+el.style.animation="toastOut .4s cubic-bezier(.22,1,.36,1) forwards";
+setTimeout(()=>el.remove(),400);
+},3500);
+}
+
+function openCustomModal({ type, icon, title, message, defaultValue = "" }) {
+const modal = document.getElementById("customModal");
+const box = document.getElementById("modalBox");
+const inputField = document.getElementById("modalPromptInput");
+const confirmBtn = document.getElementById("modalConfirmBtn");
+
+document.getElementById("modalIcon").innerText = icon;
+document.getElementById("modalTitle").innerText = title;
+document.getElementById("modalMessage").innerText = message;
+
+if (type === 'danger') {
+box.style.borderLeft = "5px solid #ef4444";
+confirmBtn.style.background = "linear-gradient(45deg, #ef4444, #b91c1c)";
+} else if (type === 'warning') {
+box.style.borderLeft = "5px solid #f97316";
+confirmBtn.style.background = "linear-gradient(45deg, #f97316, #ea580c)";
+} else {
+box.style.borderLeft = "5px solid #3b82f6";
+confirmBtn.style.background = "linear-gradient(45deg, #3b82f6, #06b6d4)";
+}
+
+if (type === 'prompt') {
+inputField.style.display = "block";
+inputField.value = defaultValue;
+} else {
+inputField.style.display = "none";
+}
+
+modal.style.display = "flex";
+
+return new Promise((resolve) => {
+modalResolve = resolve;
+});
+}
+
+function closeModal(isConfirmed) {
+const modal = document.getElementById("customModal");
+const inputField = document.getElementById("modalPromptInput");
+modal.style.display = "none";
+
+if (modalResolve) {
+if (isConfirmed) {
+if (inputField.style.display === "block") {
+modalResolve(inputField.value);
+} else {
+modalResolve(true);
+}
+} else {
+modalResolve(null);
+}
+}
+}
+
+function triggerMoneyAnimation(event) {
+const moneyIcons = ['💵', '🪙', '💵', '💰', '💸'];
+const totalParticles = 35;
+
+const startX = event && event.clientX ? event.clientX : window.innerWidth / 2;
+const startY = event && event.clientY ? event.clientY : window.innerHeight / 2;
+
+for (let i = 0; i < totalParticles; i++) {
+const particle = document.createElement('div');
+particle.className = 'money-particle';
+particle.innerText = moneyIcons[Math.floor(Math.random() * moneyIcons.length)];
+
+particle.style.left = `${startX}px`;
+particle.style.top = `${startY}px`;
+
+const targetX = (Math.random() - 0.5) * window.innerWidth * 1.2;
+const targetY = -(Math.random() * window.innerHeight * 0.8) - 100; 
+const randomRotation = Math.floor(Math.random() * 720) - 360;
+
+particle.style.setProperty('--x', `${targetX}px`);
+particle.style.setProperty('--y', `${targetY}px`);
+particle.style.setProperty('--r', `${randomRotation}deg`);
+
+document.body.appendChild(particle);
+
+setTimeout(() => {
+particle.remove();
+}, 3000);
+}
+}
+
+/* ── Dynamically switches ambient backgrounds based on state ── */
+function renderBackgroundDecorations(isAuthorized) {
+const bgContainer = document.getElementById("ambientBackground");
+bgContainer.innerHTML = ""; 
+bgContainer.style.display = "block";
+
+// Setup distinct object arrays depending on login status
+const loginProps = ['📹', '🍿', '🎞️', '🎬', '🎟️'];
+const activityProps = ['💵', '💰', '🪙', '💸', '💎'];
+const activeList = isAuthorized ? activityProps : loginProps;
+
+activeList.forEach((emoji, index) => {
+const obj = document.createElement('div');
+obj.className = `ambient-object prop-${index + 1}`;
+obj.innerText = emoji;
+bgContainer.appendChild(obj);
+});
+}
+
+function checkAuth() {
+const storedUser = localStorage.getItem("budget_username");
+const loginScreen = document.getElementById("loginScreen");
+const appContainer = document.getElementById("appContainer");
+
+if (storedUser) {
+loginScreen.style.display = "none";
+appContainer.style.display = "block";
+document.getElementById("welcomeMessage").innerText = `👤 Happy Budgeting, ${storedUser}!`;
+renderBackgroundDecorations(true); // Load floating money onto Dashboard background
+displayData(); 
+} else {
+appContainer.style.display = "none";
+loginScreen.style.display = "block";
+renderBackgroundDecorations(false); // Load movie icons onto Login background
+}
+}
+
+function loginUser() {
+const nameInput = document.getElementById("usernameInput").value.trim();
+if (!nameInput) {
+showToast("Missing Name", "Please enter your name to login.");
+return;
+}
+localStorage.setItem("budget_username", nameInput);
+
+triggerMoneyAnimation(window.event);
+
+setTimeout(() => {
+checkAuth();
+}, 200);
+}
+
+async function logoutUser() {
+const confirmed = await openCustomModal({
+type: 'warning',
+icon: '🚪',
+title: 'Logging Out?',
+message: 'Are you sure you want to sign out? Your financial logs stay saved securely inside this browser.'
+});
+
+if (confirmed) {
+localStorage.removeItem("budget_username");
+checkAuth();
+}
+}
+
+function setBudget(){
+budget=Number(document.getElementById("budget").value);
+tripDays=Number(document.getElementById("tripDays").value);
+manualDailyLimit=Number(document.getElementById("manualDailyLimit").value);
+
+if(budget <= 0) {
+showToast("Invalid Input","Please enter a valid Total Budget.");
+return;
+}
+
+if(manualDailyLimit>0){
+dailyLimit=manualDailyLimit;
+} else {
+if(tripDays<=0){
+showToast("Invalid Input","Please enter valid trip days or a custom daily limit");
+return;
+}
+dailyLimit=budget/tripDays;
+}
+
+localStorage.setItem("budget",budget);
+localStorage.setItem("tripDays",tripDays);
+localStorage.setItem("manualDailyLimit",manualDailyLimit);
+localStorage.setItem("dailyLimit",dailyLimit);
+
+displayData();
+}
+
+function addExpense(){
+let name=document.getElementById("expenseName").value.trim();
+let category=document.getElementById("category").value;
+let amount=Number(document.getElementById("amount").value);
+let date=document.getElementById("expenseDate").value||new Date().toISOString().split("T")[0];
+
+if(!name || amount<=0){
+showToast("Invalid Input","Please enter a valid expense name and amount");
+return;
+}
+
+expenses.push({name,category,amount,date});
+localStorage.setItem("expenses",JSON.stringify(expenses));
+
+document.getElementById("expenseName").value = "";
+document.getElementById("amount").value = "";
+document.getElementById("expenseDate").value = new Date().toISOString().split("T")[0];
+
+displayData();
+}
+
+async function editExpense(index){
+let currentAmount = expenses[index].amount;
+
+let newAmount = await openCustomModal({
+type: 'prompt',
+icon: '✏️',
+title: 'Edit Amount',
+message: `Updating price tags for "${expenses[index].name}":`,
+defaultValue: currentAmount
+});
+
+if(newAmount !== null && newAmount.trim() !== ""){
+newAmount = Number(newAmount);
+if(isNaN(newAmount) || newAmount <= 0) {
+showToast("Invalid Input", "Please enter a valid amount greater than 0");
+return;
+}
+expenses[index].amount=newAmount;
+localStorage.setItem("expenses",JSON.stringify(expenses));
+displayData();
+}
+}
+
+async function deleteExpense(index){
+const confirmed = await openCustomModal({
+type: 'danger',
+icon: '🗑️',
+title: 'Delete Expense?',
+message: `Are you sure you want to remove "${expenses[index].name}" from your records?`
+});
+
+if(confirmed){
+expenses.splice(index,1);
+localStorage.setItem("expenses",JSON.stringify(expenses));
+displayData();
+}
+}
+
+async function clearHistory() {
+if(expenses.length === 0) {
+showToast("Empty History", "There are no expenses to clear.");
+return;
+}
+
+const confirmed = await openCustomModal({
+type: 'danger',
+icon: '🚨',
+title: 'Wipe All History?',
+message: 'This will completely clear your history log permanently. This operation cannot be undone.'
+});
+
+if(confirmed) {
+expenses = [];
+localStorage.removeItem("expenses");
+displayData();
+}
+}
+
+function displayData(){
+if(!localStorage.getItem("budget_username")) return;
+
+let totalExpense=expenses.reduce((s,i)=>s+i.amount,0);
+let balance=budget-totalExpense;
+
+document.getElementById("totalBudget").innerText="₹"+budget;
+document.getElementById("totalExpense").innerText="₹"+totalExpense;
+document.getElementById("balance").innerText="₹"+balance;
+document.getElementById("dailyLimit").innerText="₹"+dailyLimit.toFixed(2);
+
+let list=document.getElementById("expenseList");
+list.innerHTML="";
+
+expenses.forEach((item,index)=>{
+const tr=document.createElement("tr");
+tr.innerHTML=`
+<td>${item.name}</td>
+<td>${item.category}</td>
+<td>${item.date||"-"}</td>
+<td>₹${item.amount}</td>
+<td>
+  <div class="actions-cell-wrapper">
+    <button class="action-btn edit-btn">Edit</button>
+    <button class="action-btn delete-btn">Delete</button>
+  </div>
+</td>`;
+tr.querySelector(".edit-btn").addEventListener("click",()=>editExpense(index));
+tr.querySelector(".delete-btn").addEventListener("click",()=>deleteExpense(index));
+list.appendChild(tr);
+});
+
+let alertBox=document.getElementById("alertBox");
+alertBox.innerHTML="";
+
+if(balance<=budget*0.2 && balance>0 && budget>0){
+alertBox.innerHTML+=`<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div class="alert-text"><span class="alert-title">Low Balance Alert!</span><span class="alert-sub">Only ₹${balance} remaining. Spend wisely!</span></div></div>`;
+}
+
+if(balance<=0 && budget>0){
+alertBox.innerHTML+=`<div class="alert alert-danger"><span class="alert-icon">🚨</span><div class="alert-text"><span class="alert-title">Budget Exceeded!</span><span class="alert-sub">You have gone over your total budget.</span></div></div>`;
+}
+
+let today=new Date().toISOString().split("T")[0];
+let todayExpense=expenses
+.filter(e=>e.date===today)
+.reduce((s,e)=>s+e.amount,0);
+
+if(dailyLimit>0 && todayExpense>=dailyLimit){
+alertBox.innerHTML+=`<div class="alert alert-daily"><span class="alert-icon">🔥</span><div class="alert-text"><span class="alert-title">Daily Limit Exceeded!</span><span class="alert-sub">Limit: ₹${dailyLimit.toFixed(2)} &nbsp;|&nbsp; Today's Spending: ₹${todayExpense}</span></div></div>`;
+}
+}
+
+checkAuth();
+</script>
+
+</body>
+</html>
